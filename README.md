@@ -18,7 +18,9 @@ make evaluate    # 3. train models and produce all tables/figures
 make verify      # 4. (optional) check optimized circuits are equivalent to the originals
 ```
 
-Each step writes its output under `results/<RUN_ID>/...`. The shell scripts behind these targets mint a fresh `RUN_ID` automatically. Switch between a fast smoke run and a full run by editing `RUN_MODE` at the top of the corresponding script in `scripts/`.
+Each step writes its output under `results/<RUN_ID>/...`. The shell scripts behind these targets mint a fresh `RUN_ID` automatically. To adapt experiment-specific settings — including switching between a fast smoke run and a full run via `RUN_MODE`, and the sharding/parallelism, seeds, timeouts, and paths — edit the corresponding script in `scripts/` that the relevant `make` target invokes (`generate-dataset.sh`, `compute-baselines.sh`, `run-evaluation.sh`, `verify-equivalence.sh`).
+
+The exact artifacts the publication reports on are contained in [`results/20260630-162414-dc84d5/`](results/20260630-162414-dc84d5). Note that our experiment also persists the optimized QASM circuits (under `results/<RUN_ID>/optimized_qasm/`), but due to the size of these files they are **not** included in this repository — if you need them, please contact us.
 
 For ad-hoc development without Docker, install `requirements.txt` and put `src/` on `PYTHONPATH`; the modules under `src/data_pipeline/` and `src/evaluation/` can then be invoked directly (see the shell scripts in `scripts/` for example commands).
 
@@ -32,7 +34,7 @@ For ad-hoc development without Docker, install `requirements.txt` and put `src/`
 
 ## Beyond the publication
 
-The results reported in the publication are only part of the overall evaluation we carried out. Several artifacts and experiments are included in this codebase but were condensed or omitted from the publication for space; they can all be reproduced by running the pipeline.
+The results reported in the publication are only part of the overall evaluation we carried out. The concrete run behind the publication lives in [`results/20260630-162414-dc84d5/`](results/20260630-162414-dc84d5) (in the artifact paths below, read `results/<RUN_ID>/` as that directory). Several artifacts and experiments are included in this codebase but were condensed or omitted from the publication for space; they can all be reproduced by running the pipeline.
 
 - **Direct optimization-ratio regressor.** In addition to the learning-to-rank predictor, we also trained a machine learning predictor that directly regresses the optimization ratio for a circuit–configuration pair; the regressed scores can then be sorted to induce an ordering over configurations in the same way as the ranker. Because this variant achieved slightly worse results, we omitted it from the publication. Both models are part of this codebase (see `src/ml/ml_pipeline.py`).
 - **Full explanatory-variable listing and dataset.** The paper describes the 62-dimensional explanatory-variable vector at a high level; the complete definition of every variable lives in `src/data_pipeline/explanatory_variables_calculator.py`, and the full labeled dataset (one row per circuit–configuration pair) is produced under `results/<RUN_ID>/dataset/`.
@@ -69,7 +71,7 @@ results/<RUN_ID>/    OUTPUTS — everything produced by one experiment
   configurations/    Compiled pass configurations and the FeatureIDE XML
   dataset/           Per-(circuit, config) rows used for training
   baselines/         Qiskit O0..O3 reference gate counts
-  optimized_qasm/    Optimized circuits (when persisted)
+  optimized_qasm/    Optimized circuits (when persisted; excluded from the repo — contact us)
   verification/      Equivalence-check results
   evaluation/        Final tables, figures, and trained model parameters
 ```
