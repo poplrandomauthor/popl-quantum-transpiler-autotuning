@@ -1,0 +1,59 @@
+namespace QiskitPasses
+
+features
+    Qiskit {extended__ true, abstract true}
+        mandatory
+            OptimizationPasses {abstract true}
+                optional
+                    Decomposition {abstract true} // 1
+                        optional
+                            Unroll3qOrMore
+                    Analysis {abstract true} // 4
+                        optional
+                            Collect1qRuns
+                            Collect2qBlocks
+                            CollectMultiQBlocks
+                            CommutationAnalysis
+                    LocalCleanup {abstract true} // 10
+                        optional
+                            InverseCancellation
+                            CommutativeInverseCancellation
+                            RemoveDiagonalGatesBeforeMeasure
+                            RemoveIdentityEquivalent
+                            RemoveFinalReset
+                            RemoveResetInZeroState
+                            ResetAfterMeasureSimplification
+                            OptimizeSwapBeforeMeasure
+                            ContractIdleWiresInControlFlow
+                            LightCone
+                    Commutation {abstract true} // 2
+                        optional
+                            CommutativeCancellation
+                            CommutativeOptimization
+                    Aggregation {abstract true} // 5
+                        optional
+                            CollectAndCollapse {abstract true}
+                                alternative
+                                    CollectCliffords
+                                    CollectLinearFunctions
+                            ConsolidateBlocks
+                            Split2QUnitaries
+                            OptimizeCliffords
+                    GlobalOptimization {abstract true} // 2
+                        optional
+                            OptimizeAnnotated
+                            TemplateOptimization
+                    OneQubitOptimization {abstract true} // 3
+                        optional
+                            Optimize1qGates
+                            Optimize1qGatesDecomposition
+                            Optimize1qGatesSimpleCommutation
+
+constraints
+    ConsolidateBlocks => Collect1qRuns & (Collect2qBlocks | CollectMultiQBlocks) & !(Collect2qBlocks & CollectMultiQBlocks)
+    OptimizeCliffords => CollectCliffords
+    Split2QUnitaries => ConsolidateBlocks
+
+// Category order mirrors Qiskit's init stage (hardware-agnostic optimisation,
+// translation deferred): Decomposition -> Analysis -> LocalCleanup -> Commutation
+// -> Aggregation -> GlobalOptimization -> OneQubitOptimization.

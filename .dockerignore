@@ -1,0 +1,18 @@
+.git
+.gitignore
+.idea
+.DS_Store
+**/__pycache__
+**/*.pyc
+
+# Data and results are bind-mounted from the cluster filesystem.
+data
+results
+
+# Dev-only files not needed at runtime.
+tests
+notebooks
+
+# Built container artifacts (don't recurse them into the next build).
+*.sif
+*.tar
